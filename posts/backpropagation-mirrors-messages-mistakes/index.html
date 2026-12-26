@@ -1,0 +1,155 @@
+<!DOCTYPE html><html lang="en" data-count="2026-12-23"> <head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Why Does Backpropagation Work? A Journey Through Mirrors, Messages, and Mistakes | Nirmal Adhikari</title><meta name="description" content="Backpropagation explained through a mirror, a game of Telephone and a losing football team, then the chain rule."><meta name="robots" content="noimageindex"><link rel="canonical" href="https://adnirmal.github.io/posts/backpropagation-mirrors-messages-mistakes/"><link rel="icon" href="/favicon.svg" type="image/svg+xml"><link rel="preload" as="font" type="font/woff2" href="/_astro/atkinson-hyperlegible-next-latin-wght-normal.BcXVPD7q.woff2" crossorigin><link rel="alternate" type="application/rss+xml" title="Nirmal Adhikari" href="/rss.xml"><link rel="sitemap" href="/sitemap-index.xml"><meta property="og:title" content="Why Does Backpropagation Work? A Journey Through Mirrors, Messages, and Mistakes | Nirmal Adhikari"><meta property="og:description" content="Backpropagation explained through a mirror, a game of Telephone and a losing football team, then the chain rule."><meta property="og:image" content="https://adnirmal.github.io/_astro/backprop-message-chain.Cm_rb1u__2sIAbB.jpg"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="800"><meta property="og:site_name" content="Nirmal Adhikari"><meta property="og:type" content="article"><meta name="twitter:card" content="summary_large_image"><meta name="theme-color" content="#ffffff" media="(prefers-color-scheme: light)"><meta name="theme-color" content="#17181b" media="(prefers-color-scheme: dark)"><script>
+      {
+        const dark = matchMedia('(prefers-color-scheme: dark)');
+        const set = () => {
+          let t;
+          try { t = localStorage.getItem('theme'); } catch {}
+          document.documentElement.dataset.theme = t || (dark.matches ? 'dark' : 'light');
+        };
+        set();
+        dark.addEventListener('change', set);
+        addEventListener('storage', set);
+        addEventListener('pageshow', (e) => e.persisted && set());
+      }
+    </script><link rel="stylesheet" href="/_astro/katex.CQlRs0BK.css"><link rel="stylesheet" href="/_astro/Base.gic8gFdF.css"></head> <body> <a class="skip" href="#main">Skip to content</a> <header class="top wrap"> <a class="home" href="/">Nirmal Adhikari</a> <nav aria-label="Main"> <a href="/work/">Research</a><a href="/papers/">Publications</a><a href="/posts/" aria-current="page">Posts</a><a href="/about/">About</a><a href="/game/">Game</a> <button class="ask" type="button" aria-haspopup="dialog" aria-label="Ask a question" hidden>Ask</button> </nav> <p class="tools"> <button class="find" type="button" aria-label="Search" title="Search (press /)" hidden> <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.5"></circle><path d="m15.5 15.5 5 5"></path></svg> </button> <button class="theme" type="button" aria-label="Switch between light and dark" title="Light or dark"> <svg viewBox="0 0 24 24" aria-hidden="true"> <path class="moon" d="M20 14.2A8.2 8.2 0 0 1 9.8 4a8.2 8.2 0 1 0 10.2 10.2Z"></path> <g class="sun"><circle cx="12" cy="12" r="4.2"></circle><path d="M12 2.6v2.2M12 19.2v2.2M2.6 12h2.2M19.2 12h2.2M5.4 5.4 6.9 6.9M17.1 17.1l1.5 1.5M5.4 18.6l1.5-1.5M17.1 6.9l1.5-1.5"></path></g> </svg> </button> </p> </header> <script type="module">function g(e,d){if(matchMedia("(prefers-reduced-motion: reduce)").matches||!(CSS.supports("backdrop-filter","invert(1)")||CSS.supports("-webkit-backdrop-filter","invert(1)")))return d();const r=document.createElement("div");r.className=`drop to-${e}`;const f=r.appendChild(document.createElement("i")),s=r.appendChild(document.createElement("b")),m=Math.hypot(innerWidth,innerHeight)*1.08;s.style.width=s.style.height=`${m}px`,document.body.append(r);const o=48/m,c=(u,p,b=0)=>`translate(-50%, -50%) rotate(${b}deg) scale(${u}, ${p})`;f.animate([{transform:`translateY(${-innerHeight/2-60}px) scale(0.86, 1.2) rotate(45deg)`},{transform:"translateY(0) scale(0.86, 1.2) rotate(45deg)"}],{duration:270,easing:"cubic-bezier(0.45, 0.05, 0.9, 0.7)"}),s.animate([{transform:c(o*1.5,o*.6),easing:"ease-out"},{transform:c(o*1.7,o*1.5,4),offset:.13,easing:"cubic-bezier(0.45, 0, 0.7, 0.9)"},{transform:c(1,1,70)}],{duration:560,delay:270,fill:"forwards"}).onfinish=()=>{r.remove(),d()}}const a=document.documentElement,v=document.querySelectorAll("meta[name=theme-color]"),l=()=>v.forEach(e=>e.content=a.dataset.theme==="dark"?"#17181b":"#ffffff");new MutationObserver(l).observe(a,{attributeFilter:["data-theme"]});l();let t,i,n=0;const h=()=>{if(n>1||!t||t===(i??a.dataset.theme))return;const e=i=t;n++,g(e,()=>{a.dataset.theme=e,a.classList.add("changed"),--n||(i=void 0),h(),n||(t=void 0)})};document.querySelector(".theme").addEventListener("click",()=>{t=(t??a.dataset.theme)==="dark"?"light":"dark";const e=matchMedia("(prefers-color-scheme: dark)").matches?"dark":"light";try{t===e?localStorage.removeItem("theme"):localStorage.setItem("theme",t)}catch{}h()});</script> <main id="main"> <article class="wrap read"> <header class="row"> <p class="side">July 25, 2025<br>8 min read</p> <div> <h1>Why Does Backpropagation Work? A Journey Through Mirrors, Messages, and Mistakes</h1>  </div> </header> <div class="row"><div class="prose"><h2 id="a-mirror-that-teaches-you">“A Mirror that Teaches You”</h2>
+<p>What if mistakes could talk?<br>
+Imagine you’re a robot — not the flashy kind with lasers and one-liners, but the kind built to learn. You try to do something: say, lift a cup. But you miss. Slightly off. Not terrible, just… not right.</p>
+<p>Now picture this: You look in the mirror, and your reflection shows you exactly what went wrong.<br>
+🔧 One gear turned too early.<br>
+⚙️ Another one too slow.<br>
+💡 A tiny lever flicked when it shouldn’t have.</p>
+<p><img alt="A Mirror that Teaches You" loading="lazy" decoding="async" width="600" height="600" src="/_astro/backprop-mirror.D-FEwDPg_OybNJ.webp" srcset=""></p>
+<p>And instead of just shrugging it off, your reflection quietly points to each of those errors — and hands you the precise tool to tweak them.</p>
+<p>That’s the spirit of backpropagation.<br>
+It’s not punishment. It’s not guesswork.<br>
+It’s feedback — personalized, surgical, silent.<br>
+A mirror that doesn’t just show you your flaws… but teaches you how to fix them.</p>
+<hr>
+<h2 id="the-message-chain-analogy">The Message Chain Analogy</h2>
+<p>Remember playing the game “Telephone” as a kid?<br>
+You start with a message — maybe something like “Bananas are cool” — and whisper it to the person next to you. They whisper it to the next, and so on, until it reaches the final person.</p>
+<p>Except… when it does, the message is now “Pajamas on a mule.”</p>
+<p>What happened?<br>
+Somewhere along the line, things got muddled. Misheard. Mispassed.</p>
+<p>That’s the <strong>forward pass</strong> in a neural network:<br>
+The input flows through each neuron — layer by layer — transforming a little at each stop.<br>
+But by the time it reaches the output, maybe it’s not quite what we hoped.</p>
+<p>So what do we do?<br>
+We reverse the chain — not to resend the message, but to trace the distortion.<br>
+We go backward, asking each neuron:<br>
+“Hey, how much of that final mess was your fault?"<br>
+"If you had nudged just a little differently, would the message have been clearer?”</p>
+<p>Each neuron doesn’t get yelled at.<br>
+It just gets a gentle nudge — a whispered correction.<br>
+A tweak in behavior for next time.</p>
+<p>That’s the <strong>backward pass</strong> — the magic of backpropagation.<br>
+Not just passing messages forward, but learning from how they get lost along the way.</p>
+<p><img alt="Message Chain Analogy" loading="lazy" decoding="async" width="1536" height="1024" src="/_astro/backprop-message-chain.Cm_rb1u__2uz8Fp.webp" srcset=""></p>
+<hr>
+<h2 id="intuitionlocal-corrections-with-global-impact">Intuition — Local Corrections with Global Impact</h2>
+<p>Imagine you’re part of a football team. You just lost a match. Ouch.</p>
+<p>Now, the coach brings everyone into the locker room and plays the match footage. He pauses the video at critical moments and says things like,<br>
+“See here? The left flank was wide open."<br>
+"Our midfield didn’t press early enough.”</p>
+<p>You’re not being singled out, but as a player, you naturally ask:<br>
+“Was that gap because of me?"<br>
+"Could I have stepped up a second earlier?”</p>
+<p>Each teammate starts thinking about how their individual movement may have influenced the team’s outcome.<br>
+And in the next match? Everyone slightly adjusts. Not dramatically. Just enough. A tighter pass here, a quicker move there.</p>
+<p>Now swap out “players” with “neurons” in a deep learning model.<br>
+After a bad prediction, each neuron doesn’t panic — it simply whispers to itself:<br>
+“Was it me?”<br>
+And if the math says “maybe just a little,” it shifts its internal weight a tiny bit.</p>
+<p>These microscopic nudges ripple throughout the entire network, eventually correcting the overall behavior.<br>
+Just like a team gradually learns to play better — not because one person became a superstar, but because everyone nudged their instincts based on the game’s outcome.</p>
+<p><img alt="Team Correction" loading="lazy" decoding="async" width="1536" height="1024" src="/_astro/backprop-team.Bss0fpfm_Z1QVtpI.webp" srcset=""></p>
+<hr>
+<h2 id="the-mathgradient-descent-and-chain-rule">The Math — Gradient Descent and Chain Rule</h2>
+<p>So far, we’ve been talking about backpropagation like it’s a coaching system, a mirror, or a replay room. But underneath all those analogies lives some very elegant math that tells each weight in the network, “Hey, move this much in this direction.”</p>
+<p>Let’s crack that open.<br>
+Imagine you’re standing on a hill with fog all around — you can’t see the bottom, but you can feel the slope under your feet. Naturally, you’d start walking downhill, following the steepest path. That’s <strong>gradient descent</strong>.</p>
+<p>The gradient tells you the direction of steepest increase.<br>
+To minimize error, we take the <strong>negative gradient</strong> — the path of steepest descent.</p>
+<p>Every weight in a neural network is like a dial or knob on a giant soundboard. You’re trying to tune the output to sound just right, but you can’t just turn knobs randomly. The gradient tells you how each knob affects the volume of the wrongness (the loss). Turn each one a little, and see if the output gets better.</p>
+<p>Here’s where the <strong>chain rule</strong> steps in. The chain rule is like tracing blame backward through a group project:<br>
+“The final report was bad. Was it the conclusion? The analysis? The data collection?”</p>
+<p>Each layer contributes to the final output, and the chain rule helps us pass the feedback (the blame) backward, one step at a time, calculating how much each layer is responsible.</p>
+<p>Put simply:</p>
+<ul>
+<li><strong>Loss</strong> = How bad the output was</li>
+<li><strong>Gradient</strong> = Who should take how much blame</li>
+<li><strong>Chain Rule</strong> = The messenger that delivers the blame all the way down the line</li>
+<li><strong>Gradient Descent</strong> = Everyone tuning their dials a bit to fix the final outcome</li>
+</ul>
+<p><img alt="Gradient Descent and Chain Rule" loading="lazy" decoding="async" width="1536" height="1024" src="/_astro/backprop-gradient-descent.438rcw2l_1eqwIb.webp" srcset=""></p>
+<p>The math of backprop might look scary in symbols, but it’s just a beautifully choreographed team of tiny knobs adjusting themselves quietly, one by one, all so the next output sounds a bit less off-key.</p>
+<hr>
+<h2 id="the-core-equation-unveiled">The Core Equation Unveiled</h2>
+<p>Okay, time to pop the hood and look at the actual engine behind backpropagation.<br>
+Here’s the equation that powers it all:</p>
+<span class="katex-display"><span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML" display="block"><semantics><mrow><mfrac><mrow><mi mathvariant="normal">∂</mi><mi>L</mi></mrow><mrow><mi mathvariant="normal">∂</mi><mi>w</mi></mrow></mfrac><mo>=</mo><mfrac><mrow><mi mathvariant="normal">∂</mi><mi>L</mi></mrow><mrow><mi mathvariant="normal">∂</mi><mi>a</mi></mrow></mfrac><mo>⋅</mo><mfrac><mrow><mi mathvariant="normal">∂</mi><mi>a</mi></mrow><mrow><mi mathvariant="normal">∂</mi><mi>z</mi></mrow></mfrac><mo>⋅</mo><mfrac><mrow><mi mathvariant="normal">∂</mi><mi>z</mi></mrow><mrow><mi mathvariant="normal">∂</mi><mi>w</mi></mrow></mfrac></mrow><annotation encoding="application/x-tex">\frac{\partial L}{\partial w} = \frac{\partial L}{\partial a} \cdot \frac{\partial a}{\partial z} \cdot \frac{\partial z}{\partial w}</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:2.0574em;vertical-align:-0.686em;"></span><span class="mord"><span class="mopen nulldelimiter"></span><span class="mfrac"><span class="vlist-t vlist-t2"><span class="vlist-r"><span class="vlist" style="height:1.3714em;"><span style="top:-2.314em;"><span class="pstrut" style="height:3em;"></span><span class="mord"><span class="mord" style="margin-right:0.0556em;">∂</span><span class="mord mathnormal" style="margin-right:0.0269em;">w</span></span></span><span style="top:-3.23em;"><span class="pstrut" style="height:3em;"></span><span class="frac-line" style="border-bottom-width:0.04em;"></span></span><span style="top:-3.677em;"><span class="pstrut" style="height:3em;"></span><span class="mord"><span class="mord" style="margin-right:0.0556em;">∂</span><span class="mord mathnormal">L</span></span></span></span><span class="vlist-s">​</span></span><span class="vlist-r"><span class="vlist" style="height:0.686em;"><span></span></span></span></span></span><span class="mclose nulldelimiter"></span></span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">=</span><span class="mspace" style="margin-right:0.2778em;"></span></span><span class="base"><span class="strut" style="height:2.0574em;vertical-align:-0.686em;"></span><span class="mord"><span class="mopen nulldelimiter"></span><span class="mfrac"><span class="vlist-t vlist-t2"><span class="vlist-r"><span class="vlist" style="height:1.3714em;"><span style="top:-2.314em;"><span class="pstrut" style="height:3em;"></span><span class="mord"><span class="mord" style="margin-right:0.0556em;">∂</span><span class="mord mathnormal">a</span></span></span><span style="top:-3.23em;"><span class="pstrut" style="height:3em;"></span><span class="frac-line" style="border-bottom-width:0.04em;"></span></span><span style="top:-3.677em;"><span class="pstrut" style="height:3em;"></span><span class="mord"><span class="mord" style="margin-right:0.0556em;">∂</span><span class="mord mathnormal">L</span></span></span></span><span class="vlist-s">​</span></span><span class="vlist-r"><span class="vlist" style="height:0.686em;"><span></span></span></span></span></span><span class="mclose nulldelimiter"></span></span><span class="mspace" style="margin-right:0.2222em;"></span><span class="mbin">⋅</span><span class="mspace" style="margin-right:0.2222em;"></span></span><span class="base"><span class="strut" style="height:2.0574em;vertical-align:-0.686em;"></span><span class="mord"><span class="mopen nulldelimiter"></span><span class="mfrac"><span class="vlist-t vlist-t2"><span class="vlist-r"><span class="vlist" style="height:1.3714em;"><span style="top:-2.314em;"><span class="pstrut" style="height:3em;"></span><span class="mord"><span class="mord" style="margin-right:0.0556em;">∂</span><span class="mord mathnormal" style="margin-right:0.044em;">z</span></span></span><span style="top:-3.23em;"><span class="pstrut" style="height:3em;"></span><span class="frac-line" style="border-bottom-width:0.04em;"></span></span><span style="top:-3.677em;"><span class="pstrut" style="height:3em;"></span><span class="mord"><span class="mord" style="margin-right:0.0556em;">∂</span><span class="mord mathnormal">a</span></span></span></span><span class="vlist-s">​</span></span><span class="vlist-r"><span class="vlist" style="height:0.686em;"><span></span></span></span></span></span><span class="mclose nulldelimiter"></span></span><span class="mspace" style="margin-right:0.2222em;"></span><span class="mbin">⋅</span><span class="mspace" style="margin-right:0.2222em;"></span></span><span class="base"><span class="strut" style="height:2.0574em;vertical-align:-0.686em;"></span><span class="mord"><span class="mopen nulldelimiter"></span><span class="mfrac"><span class="vlist-t vlist-t2"><span class="vlist-r"><span class="vlist" style="height:1.3714em;"><span style="top:-2.314em;"><span class="pstrut" style="height:3em;"></span><span class="mord"><span class="mord" style="margin-right:0.0556em;">∂</span><span class="mord mathnormal" style="margin-right:0.0269em;">w</span></span></span><span style="top:-3.23em;"><span class="pstrut" style="height:3em;"></span><span class="frac-line" style="border-bottom-width:0.04em;"></span></span><span style="top:-3.677em;"><span class="pstrut" style="height:3em;"></span><span class="mord"><span class="mord" style="margin-right:0.0556em;">∂</span><span class="mord mathnormal" style="margin-right:0.044em;">z</span></span></span></span><span class="vlist-s">​</span></span><span class="vlist-r"><span class="vlist" style="height:0.686em;"><span></span></span></span></span></span><span class="mclose nulldelimiter"></span></span></span></span></span></span>
+<p>If that looks intimidating, don’t worry — we’re not here to “solve” it, but to understand what it’s really saying.</p>
+<p>Think of it like a <strong>blame game</strong>.<br>
+You’re trying to figure out:<br>
+“How much did this specific weight (w) contribute to the final mistake (L)?”</p>
+<p>But the weight didn’t act alone.<br>
+First, the weight influenced the neuron’s internal calculation (z).<br>
+Then, that internal value passed through an activation (a).<br>
+Then, the activation affected the output, which caused a loss.</p>
+<p>So, to fairly assign responsibility, we chain the effects together, like passing blame down a line:</p>
+<ul>
+<li>∂L/∂a: How much the final loss changes with respect to the activation</li>
+<li>∂a/∂z: How much the activation changes with respect to the internal value</li>
+<li>∂z/∂w: How much that internal value changes with respect to the actual weight</li>
+</ul>
+<p>Multiply them together, and you get how much the weight ultimately influenced the loss.</p>
+<p>Let’s break it down with a relatable analogy.<br>
+Imagine a chef in a kitchen.<br>
+The taste of the dish (L) was bad.<br>
+That’s partly because the sauce (a) was off.<br>
+But the sauce was off because the heat (z) was too high.<br>
+And the heat was too high because the knob (w) was turned too far.</p>
+<p>So you ask: “How much is that knob (w) responsible for ruining the dish (L)?”<br>
+Answer: This chain of influence is exactly what the <strong>chain rule</strong> captures.</p>
+<p>It’s how calculus lets us trace cause and effect across multiple layers.</p>
+<p><strong>TL;DR</strong>:<br>
+“Your weight influenced this activation, which influenced this output, which caused this loss. Here’s your share of the blame.”</p>
+<p>That’s it. That’s backpropagation’s core.<br>
+A quiet accountant walking backward through the network, tallying up who owes what.</p>
+<hr>
+<h2 id="wrap-upthe-silent-teacher">Wrap-up — The Silent Teacher</h2>
+<p>You never hear it speak.<br>
+No applause, no explanations, no moral lessons.<br>
+Just… correction.</p>
+<p>Backpropagation doesn’t try to “teach” in the human sense.<br>
+It simply shows each weight:<br>
+“Here’s what went wrong, and here’s your part in it.”</p>
+<p>And that’s it.</p>
+<p>Over time, with enough examples, these quiet corrections start to add up.<br>
+The network starts to get it.</p>
+<p>Like a pianist refining finger placement after each wrong note, or an athlete adjusting posture after a missed goal — no lecture needed.</p>
+<p>It’s elegant. It’s mechanical.<br>
+And somehow… it works.</p>
+<p>So the next time you hear “backpropagation,” don’t picture math flying through wires.<br>
+Picture a mirror. A message passed through a chain.<br>
+A coach pointing to a heatmap.<br>
+A silent system, learning by listening to its own mistakes.</p>
+<hr>
+<h2 id="bonuswhat-if-you-learned-this-way">Bonus — What If You Learned This Way?</h2>
+<p>Let’s flip the roles.<br>
+Imagine if <strong>you</strong> learned like a neural network.<br>
+No explanations. No feedback forms.<br>
+Just a score at the end — and a quiet nudge telling you how to adjust one tiny thing in your thought process.</p>
+<p>You don’t know what the right answer was.<br>
+You only know <strong>how wrong you were</strong>, and <strong>how to be a bit less wrong next time</strong>.</p>
+<p>It sounds cold…<br>
+Yet that’s how every deep learning breakthrough you’ve read about was trained.</p>
+<p>Not by understanding.<br>
+But by correction.</p>
+<p>And maybe, just maybe — that’s worth reflecting on.</p>
+<hr>
+<h3 id="-enjoyed-the-read">☕ Enjoyed the read?</h3>
+<p>You can <a href="https://buymeacoffee.com/adnirmal">Buy me a coffee</a> to “Keep me caffeinated so I can write more!” Thank you! 💙</p>
+<h2 id="also-published-on-medium">Also Published on Medium</h2>
+<p>Prefer reading on Medium?</p>
+<p>👉 <a href="https://medium.com/@adhikareen/why-does-backpropagation-work-a-journey-through-mirrors-messages-and-mistakes-e33c5fc902d4?sk=e40d304edb89b85435719ea5621fa847"><strong>Read this article on Medium</strong></a></p></div></div> </article> <nav class="pager wrap" aria-label="Previous and next"><p class="row"><span class="side">Next</span><a href="/posts/bayes-generative-models/" rel="next">From Bayes&#39; Formula to Generative Models</a></p></nav> </main> <footer class="wrap"> <a href="mailto:adhikareen@gmail.com">adhikareen@gmail.com</a> <p><button class="ask" type="button" aria-haspopup="dialog" hidden>Ask a question</button><a href="/visitors/">Visitors</a><a href="/rss.xml">RSS</a></p> </footer> <dialog class="search" aria-label="Search this site"> <form> <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.5"></circle><path d="m15.5 15.5 5 5"></path></svg> <input name="q" type="text" placeholder="Search papers, posts, people…" aria-label="Search this site" autocomplete="off" autocapitalize="off" spellcheck="false" maxlength="80" enterkeyhint="search"> <button class="close" type="button" aria-label="Close">×</button> </form> <div class="scroll"> <p class="say" role="status"></p> <p class="try"><button class="link" type="button">ICLR</button><button class="link" type="button">EACL</button><button class="link" type="button">ACCV</button><button class="link" type="button">BigComp</button><button class="link" type="button">KIISE</button></p> <ul class="found"></ul> </div> </dialog> <script type="module" src="/_astro/Search.astro_astro_type_script_index_0_lang.BjXiki07.js"></script> <div class="chat" data-hello="Hi! Ask me about Nirmal's papers, posts, studies or life outside work. I answer with what is written on this site." data-starters="[&quot;What does Nirmal work on?&quot;,&quot;What does Nirmal do for fun?&quot;,&quot;Newest paper&quot;,&quot;What is backpropagation?&quot;]" hidden> <div class="veil"></div> <section id="chat" role="dialog" aria-label="Ask about this site"> <header><svg class="eyes" viewBox="0 0 48 48" aria-hidden="true"> <path d="M24 4C12.4 4 4 11.6 4 21.5c0 5.6 2.7 10.4 7 13.6V44l8.4-5.6c1.5.3 3 .4 4.6.4 11.6 0 20-7.5 20-17.3S35.6 4 24 4Z"></path> <g class="blink"><ellipse cx="17" cy="21.5" rx="5.2" ry="6.4"></ellipse><ellipse cx="31" cy="21.5" rx="5.2" ry="6.4"></ellipse><g class="look"><circle cx="17" cy="21.5" r="2.8"></circle><circle cx="31" cy="21.5" r="2.8"></circle></g></g> </svg><b>Ask about this site</b><button class="close" type="button" aria-label="Close">×</button></header> <div class="log" aria-live="polite" tabindex="0" role="log" aria-label="Conversation"></div> <form><input name="q" type="text" placeholder="Type a question" aria-label="Your question" autocomplete="off" maxlength="200" enterkeyhint="send"><button type="submit">Ask</button></form> </section> </div> <script type="module" src="/_astro/Chat.astro_astro_type_script_index_0_lang.CUi2hLYi.js"></script> <script type="module" src="/_astro/Base.astro_astro_type_script_index_1_lang.C1WyzRRw.js"></script></body></html>
